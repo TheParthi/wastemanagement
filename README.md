@@ -2,7 +2,7 @@
 
 **Live demo: https://theparthi.github.io/wastemanagement/**
 
-Add photos of the people you are looking for, then a group photo. The page circles and names the people it recognises. Everything runs in the browser and no photo is uploaded.
+Add photos of the people you are looking for, then a group photo. The page circles and names the people it recognises. Everything runs in the browser and no photo is uploaded. If you tick “Remember these people”, their names, small face pictures and face measurements are kept in your browser until you untick it.
 
 Despite the repository's name, there is no waste management code here. It holds a face recognition project.
 

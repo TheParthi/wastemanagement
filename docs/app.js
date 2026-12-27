@@ -29,11 +29,31 @@ async function addPerson(src, name) {
   people.push({ name, descriptor: f.descriptor, face: crop(c, f.detection.box) });
   return true;
 }
+// Off by default, because it keeps face data. The Python version kept photos in a folder instead.
+const KEY = 'face-finder-people';
+function remember() {
+  if (!$('remember').checked) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(people.map((p) => ({ name: p.name, descriptor: Array.from(p.descriptor, (v) => +v.toFixed(5)), face: p.face.toDataURL('image/jpeg', .85) }))));
+    $('kept').textContent = 'Names, small face pictures and face measurements are kept here until you untick this.';
+  } catch { $('kept').textContent = 'This browser would not save them. Its storage may be full or turned off.'; }
+}
+async function recall() {
+  let list; try { list = JSON.parse(localStorage.getItem(KEY)); } catch { return false; }
+  if (!Array.isArray(list)) return false;
+  people = await Promise.all(list.map(async (p) => ({ name: p.name, descriptor: Float32Array.from(p.descriptor), face: await toCanvas(p.face) })));
+  $('remember').checked = true; remember(); return true;
+}
+$('remember').addEventListener('change', () => {
+  if ($('remember').checked) return remember();
+  localStorage.removeItem(KEY); $('kept').textContent = 'Deleted from this browser. They stay on the page until you close it.';
+});
 function drawPeople() {
+  remember();
   $('people').replaceChildren(...people.map((p) => {
     const li = document.createElement('li'), input = document.createElement('input'), x = document.createElement('button');
     input.value = p.name; input.setAttribute('aria-label', 'Name'); input.maxLength = 40;
-    input.addEventListener('input', () => { p.name = input.value; mark(); });
+    input.addEventListener('input', () => { p.name = input.value; remember(); mark(); });
     x.type = 'button'; x.setAttribute('aria-label', `Remove ${p.name}`);
     x.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2.4"/></svg>';
     x.addEventListener('click', () => { people = people.filter((q) => q !== p); drawPeople(); mark(); $('add').focus(); });
@@ -128,8 +148,10 @@ try {
   photo = await toCanvas('samples/actors.jpeg', 2000, 1456); $('sheet').getContext('2d').drawImage(photo, 0, 0); photo = null;
   await Promise.all([faceapi.nets.ssdMobilenetv1, faceapi.nets.faceLandmark68Net, faceapi.nets.faceRecognitionNet].map((n) => n.loadFromUri('vendor/models')));
   status('Looking for faces');
-  await addPerson('samples/M.Freeman.jpeg', 'M. Freeman');
-  await addPerson('samples/S.Stallone.jpeg', 'S. Stallone');
+  if (!await recall()) {
+    await addPerson('samples/M.Freeman.jpeg', 'M. Freeman');
+    await addPerson('samples/S.Stallone.jpeg', 'S. Stallone');
+  }
   drawPeople();
   ready = true;
   await setPhoto('samples/actors.jpeg');

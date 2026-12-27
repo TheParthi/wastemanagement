@@ -34,3 +34,4 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#000;cursor:point
 #faces span{color:var(--soft)}
 .notes{background:#fff;padding:56px var(--pad) 72px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,64ch));gap:18px 56px;margin-top:16px}
 @media (max-width:860px){.table{grid-template-columns:minmax(0,1fr);padding-top:24px;gap:24px}.side{display:contents}h1{order:0}.sheetwrap{order:1}.people{order:2;margin:0}.strict{order:3;margin:0}.cols{grid-template-columns:1fr}.acts{width:100%}.acts>*{flex:1;padding:0 8px}.notes{padding-block:40px}}
+.keep{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:8px;cursor:pointer}.keep input{width:24px;height:24px;flex:none;margin:0;accent-color:#ff4a36}#kept:empty{display:none}
