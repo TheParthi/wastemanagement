@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face finder: pick people out of a group photo</title>
+<meta name="description" content="Add photos of the people you are looking for, then a group photo. The page circles and names them. Runs in your browser, nothing is uploaded.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='9.5' fill='none' stroke='%23ff4a36' stroke-width='4' transform='rotate(-14 16 16)'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><span class="name">Face finder</span><a href="https://github.com/TheParthi/wastemanagement">Source on GitHub</a></header>
+<main>
+  <section class="table">
+    <div class="side">
+      <h1>Find people in a group photo</h1>
+      <div class="people">
+        <h2>Who to look for</h2>
+        <ul id="people"></ul>
+        <label class="btn"><input type="file" id="add" accept="image/*" multiple><span>Add a person’s photo</span></label>
+      </div>
+      <div class="strict">
+        <label for="tol">How different can a face be? <output id="tol-out" for="tol"></output></label>
+        <input type="range" id="tol" min="0.3" max="0.8" step="0.01" value="0.6">
+        <p>0.60 is what the Python version uses. Lower is stricter.</p>
+      </div>
+    </div>
+    <div class="sheetwrap">
+      <div class="sheetbar"><p id="status" role="status">Loading the face models, about 14 MB</p>
+        <div class="acts"><label class="btn main"><input type="file" id="photo" accept="image/*"><span>Choose a group photo</span></label><button type="button" id="save" disabled>Save marked photo</button></div></div>
+      <div class="sheet"><canvas id="sheet" width="1456" height="910" role="img" aria-label="Group photo"></canvas></div>
+      <h2 class="listh">Every face it found</h2>
+      <ol id="faces"></ol>
+    </div>
+  </section>
+  <section class="notes">
+    <h2>Good to know</h2>
+    <div class="cols">
+      <p>Your photos stay on this device. The page downloads the models once and does all the work here. Only use photos of people who are happy for you to do this.</p>
+      <p>It can be wrong. Small, turned or badly lit faces are missed or mixed up, and face models are less accurate for some groups of people than others. Never use it to identify a stranger or to make a decision about anyone.</p>
+      <p>The project is <a href="https://github.com/NadavIs56/Face-Detection-and-Recognition">Face Detection and Recognition</a> by Nadav Ishai, written in Python. Parthiban G made this browser version. The sample photos come from that project.</p>
+      <p>It compares faces with the same dlib network and the same 0.6 limit as the Python code. The step that finds faces is newer, so it can find some the original missed. On the sample sheet it names the same two people as the saved Python result.</p>
+      <p>Despite the repository’s name, wastemanagement, there is no waste management code in it.</p>
+      <p>Built with <a href="https://github.com/vladmandic/face-api">face-api</a>, MIT licence.</p>
+    </div>
+  </section>
+</main>
+<noscript><p>This page needs JavaScript to run the face models.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
